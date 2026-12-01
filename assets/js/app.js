@@ -783,7 +783,7 @@ async function initFuncionarios(){
       newButton.hidden=false;cancelButton.hidden=true;employeeSelector.disabled=false;
       window.__employeePhotoFileSelected=false;window.__employeePhotoData=null;
       if(photoInput)photoInput.value='';fillEmployeeForm(saved);await renderEmployee(saved);
-      toast('Funcionário salvo no Supabase. Configure a jornada e o PIN para liberar o ponto.');
+      toast('Funcionário salvo. Para novos funcionários, vincule um modelo de jornada com a data de vigência e configure o PIN.');
     }catch(error){toast(errorText(error),'warn');console.error(error)}finally{button.disabled=false;button.textContent='Salvar dados cadastrais'}};
     document.getElementById('remover-foto').onclick=async()=>{if(!DB_STATE.employee)return toast('Cadastre primeiro o funcionário.','warn');if(!confirm('Remover a foto deste funcionário?'))return;try{const saved=await window.PlenitudeDB.removeEmployeePhoto(DB_STATE.employee);DB_STATE.employee=saved;window.__employeePhotoData=null;window.__employeePhotoFileSelected=false;await renderEmployee(saved);document.getElementById('foto-status').textContent='Foto removida.';toast('Foto removida.')}catch(error){toast(errorText(error),'warn')}};
         document.getElementById('baixar-qr').onclick=downloadEmployeeQr;
@@ -912,6 +912,7 @@ function printEmployeeQr(){if(!DB_STATE.employee||!qrCanvasOrImage())return toas
 async function resizeEmployeePhoto(file){if(!file.type.startsWith('image/'))throw new Error('Selecione um arquivo de imagem.');if(file.size>8*1024*1024)throw new Error('A imagem deve ter no máximo 8 MB.');const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('Não foi possível ler a imagem.'));r.readAsDataURL(file)});const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(new Error('Imagem inválida.'));i.src=data});const size=480,canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;const ctx=canvas.getContext('2d'),scale=Math.max(size/img.width,size/img.height),w=img.width*scale,h=img.height*scale;ctx.drawImage(img,(size-w)/2,(size-h)/2,w,h);return canvas.toDataURL('image/jpeg',.82)}
 
 async function initJornada(){
+  if(document.getElementById('rc66-panel'))return; // A tela de modelos controla a jornada por vigência.
   const context=await initCommon(['administrador']);if(!context)return;const session=context.session;
   const tbody=document.getElementById('jornada-body');
   try{
