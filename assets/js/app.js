@@ -470,13 +470,15 @@ async function renderMonthOverview(employee){
   const end=new Date(),start=new Date(end);
   start.setDate(end.getDate()-29);
 
-  const [marks,scheduleRows]=await Promise.all([
+  const weekKey=date=>{const d=new Date(date);d.setDate(d.getDate()-d.getDay());return localDateKey(d);};
+  const weeks=new Set();
+  for(let i=0;i<30;i++){const d=new Date(start);d.setDate(start.getDate()+i);weeks.add(weekKey(d));}
+  const [marks,weeklySchedules]=await Promise.all([
     window.PlenitudeDB.marksForRange(localDateKey(start),localDateKey(end)),
-    window.PlenitudeDB.schedules(employeeId)
+    Promise.all([...weeks].map(async key=>[key,dbScheduleToUi(await window.PlenitudeDB.schedules(employeeId,key))]))
   ]);
-
+  const schedulesByWeek=new Map(weeklySchedules);
   const employeeMarks=marks.filter(mark=>mark.funcionario_id===employeeId);
-  const schedule=dbScheduleToUi(scheduleRows);
   const days=[];
   let max=1;
 
@@ -484,7 +486,7 @@ async function renderMonthOverview(employee){
     const date=new Date(start);
     date.setDate(start.getDate()+i);
     const key=localDateKey(date);
-    const planned=scheduleForDateFrom(schedule,date);
+    const planned=scheduleForDateFrom(schedulesByWeek.get(weekKey(date)),date);
 
     const dayMarks=employeeMarks
       .filter(mark=>mark.data_local===key)
@@ -555,7 +557,7 @@ async function renderWeekChartDB(employeeId=DB_STATE.employee?.id,schedule=DB_ST
     return;
   }
 
-  const now=new Date(),monday=new Date(now),delta=(now.getDay()+6)%7;
+  const now=new Date(),monday=new Date(now),delta=now.getDay();
   monday.setDate(now.getDate()-delta);
   const sunday=new Date(monday);
   sunday.setDate(monday.getDate()+6);
@@ -563,7 +565,7 @@ async function renderWeekChartDB(employeeId=DB_STATE.employee?.id,schedule=DB_ST
   const marks=(await window.PlenitudeDB.marksForRange(localDateKey(monday),localDateKey(sunday)))
     .filter(mark=>mark.funcionario_id===employeeId);
 
-  const names=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+  const names=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
   const days=[];
   let max=1;
 
