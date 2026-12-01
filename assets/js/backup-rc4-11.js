@@ -37,7 +37,7 @@ async function loadData(){
   try{const result=await window.PlenitudeDB.bankHours(f.id,start,end);banco.push({funcionario_id:f.id,funcionario_nome:f.nome,matricula:f.matricula,...(result.resumo||{})})}
   catch(error){banco.push({funcionario_id:f.id,funcionario_nome:f.nome,matricula:f.matricula,erro:error.message})}
  }
- state.data={versao:'23',sistema:'Plenitude Ponto',periodo:{inicio:start,fim:end},empresa:profile.empresas,perfil:{id:profile.id,nome:profile.nome,email:profile.email,papel:profile.papel},funcionarios,jornadas,marcacoes,ocorrencias,ajustes,auditoria,banco_horas:banco,exportado_em:new Date().toISOString()};
+ state.data={versao:'23',sistema:'Plenitude Ponto',periodo:{inicio:start,fim:end},empresa:profile.empresas,perfil:{id:profile.id,nome:profile.nome,email:profile.email,papel:profile.papel},funcionarios,jornadas,modelos_jornada:backup.modelos_jornada||[],modelos_jornada_dias:backup.modelos_jornada_dias||[],atribuicoes_modelo_jornada:backup.atribuicoes_modelo_jornada||[],rc663_limite_vigencia:backup.rc663_limite_vigencia??null,marcacoes,ocorrencias,ajustes,auditoria,banco_horas:banco,exportado_em:new Date().toISOString()};
  $('bk-funcionarios').textContent=funcionarios.length;$('bk-marcacoes').textContent=marcacoes.length;$('bk-progress').textContent='Dados atualizados.';
  return state.data;
 }
