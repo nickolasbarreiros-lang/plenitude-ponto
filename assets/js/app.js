@@ -1345,23 +1345,29 @@ async function renderEmployeeSummary(todayMarks){
   const panel=document.getElementById('employee-self-service');if(!panel||!DB_STATE.employee)return;
   try{
     const now=new Date(),firstMonth=new Date(now.getFullYear(),now.getMonth(),1);
-    const monday=new Date(now);monday.setDate(now.getDate()-((now.getDay()+6)%7));
-    const [scheduleRows,weekMarks,monthMarks]=await Promise.all([
-      window.PlenitudeDB.schedules(DB_STATE.employee.id),
+    const monday=new Date(now);monday.setDate(now.getDate()-now.getDay());
+    const employeeId=DB_STATE.employee.id;
+    const weekKey=date=>{const d=new Date(date);d.setDate(d.getDate()-d.getDay());return localDateKey(d);};
+    const start=firstMonth<monday?firstMonth:monday;
+    const weeks=new Set();
+    for(const d=new Date(start);d<=now;d.setDate(d.getDate()+1))weeks.add(weekKey(d));
+    const [weeklySchedules,weekMarks,monthMarks]=await Promise.all([
+      Promise.all([...weeks].map(async key=>[key,dbScheduleToUi(await window.PlenitudeDB.schedules(employeeId,key))])),
       window.PlenitudeDB.marksForRange(localDateKey(monday),localDateKey(now)),
       window.PlenitudeDB.marksForRange(localDateKey(firstMonth),localDateKey(now))
     ]);
-    const schedule=dbScheduleToUi(scheduleRows);
+    const schedulesByWeek=new Map(weeklySchedules);
+    const plannedFor=date=>scheduleForDateFrom(schedulesByWeek.get(weekKey(date)),date);
     const balanceFor=(marks)=>{
       const grouped={};marks.filter(m=>m.funcionario_id===DB_STATE.employee.id).forEach(m=>(grouped[m.data_local]??=[]).push(m));
       let total=0;
       Object.entries(grouped).forEach(([key,list])=>{
         const times=list.sort((a,b)=>new Date(a.registrado_em)-new Date(b.registrado_em)).map(m=>formatDbTime(m.registrado_em));
-        const c=calcPunchDay(times,scheduleForDateFrom(schedule,dateFromKey(key)));if(c)total+=c.diff;
+        const c=calcPunchDay(times,plannedFor(dateFromKey(key)));if(c)total+=c.diff;
       });return total;
     };
     const todayTimes=todayMarks.map(m=>formatDbTime(m.registrado_em));
-    const todayCalc=calcPunchDay(todayTimes,scheduleForDateFrom(schedule,now));
+    const todayCalc=calcPunchDay(todayTimes,plannedFor(now));
     document.getElementById('self-today-balance').textContent=todayCalc?signedMinutes(todayCalc.diff):'Em andamento';
     document.getElementById('self-week-balance').textContent=signedMinutes(balanceFor(weekMarks));
     document.getElementById('self-month-balance').textContent=signedMinutes(balanceFor(monthMarks));
