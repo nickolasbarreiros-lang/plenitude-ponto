@@ -14,7 +14,13 @@
  const paint=daysData=>{const trs=[...document.querySelectorAll('#jornada-body tr')];if(trs.length!==7)return false;trs.forEach((tr,i)=>{const d=daysData.find(x=>Number(x.dia_semana)===i+1)||{};for(const key of ['entrada','almoco','retorno','saida'])tr.querySelector(`[name=${key}]`).value=d[key]||'';});if(typeof window.updateTotals==='function')window.updateTotals();return true};
  const reload=async()=>{models=await api('rc66_listar_modelos');assignments=await api('rc66_listar_atribuicoes');employees=(await window.PlenitudeDB.employees()).filter(e=>e.ativo!==false);};
  const options=(selected='')=>'<option value="">Selecione...</option>'+models.map(m=>`<option value="${esc(m.id)}" ${m.id===selected?'selected':''}>${esc(m.nome)}</option>`).join('');
- const latest=id=>assignments.find(a=>a.funcionario_id===id);
+ const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const cutoff='2026-12-16';
+ const minimum=()=>today()>cutoff?today():cutoff;
+ const history=id=>assignments.filter(a=>a.funcionario_id===id).sort((a,b)=>String(b.vigencia_inicio).localeCompare(String(a.vigencia_inicio)));
+ const latest=id=>history(id).find(a=>a.vigencia_inicio<=today());
+ const dateField=()=> $('rc663-vigencia');
+ const setupDate=()=>{const anchor=$('rc66-employee-assign')||$('rc66-atribuir');if(!anchor||dateField())return;const label=document.createElement('label');label.textContent='Início da vigência ';const input=document.createElement('input');input.type='date';input.id='rc663-vigencia';input.min=minimum();input.value=minimum();label.append(input);anchor.before(label);const historyBox=document.createElement('div');historyBox.id='rc663-historico';anchor.parentElement.after(historyBox);};
  const fill=()=>{
   if($('rc66-modelo'))$('rc66-modelo').innerHTML='<option value="">Nova jornada</option>'+models.map(m=>`<option value="${esc(m.id)}">${esc(m.nome)}</option>`).join('');
   if($('rc66-atribuir-modelo'))$('rc66-atribuir-modelo').innerHTML=options();
@@ -29,6 +35,9 @@
   const active=employees.some(e=>e.id===id);
   const a=id?latest(id):null;
   const m=a?models.find(x=>x.id===a.modelo_id):null;
+  const panel=$('rc663-historico');
+  if(panel){panel.replaceChildren();const heading=document.createElement('h3');heading.textContent='Histórico e jornadas programadas';panel.append(heading);for(const item of history(id)){const line=document.createElement('div');const future=item.vigencia_inicio>today();const name=models.find(x=>x.id===item.modelo_id)?.nome||item.modelo_id;line.textContent=name+' — '+item.vigencia_inicio+' — '+(future?'Programada':item===a?'Vigente':'Histórica');if(future&&item.vigencia_inicio>=cutoff&&active){const edit=document.createElement('button');edit.type='button';edit.textContent='Alterar modelo';edit.onclick=()=>{dateField().value=item.vigencia_inicio;const select=$('rc66-employee-model')||$('rc66-atribuir-modelo');select.value=item.modelo_id;select.focus();};const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancelar';cancel.onclick=safe(async()=>{if(!confirm('Cancelar jornada programada para '+item.vigencia_inicio+'?'))return;await api('rc663_cancelar_atribuicao',{p_funcionario:id,p_vigencia:item.vigencia_inicio});await reload();showEmployee();message('Atribuição cancelada.');});line.append(edit,cancel);}panel.append(line);}if(!history(id).length)panel.append('Nenhuma atribuição registrada.');}
+  if(dateField())dateField().disabled=!active;
   if($('rc66-employee-status'))$('rc66-employee-status').textContent=m?`Jornada: ${m.nome} • desde ${a.vigencia_inicio}`:'Nenhuma jornada cadastrada';
   if($('rc66-vinculo'))$('rc66-vinculo').textContent=m?`Jornada atual: ${m.nome} • desde ${a.vigencia_inicio}`:'Nenhuma jornada cadastrada';
   if($('rc66-employee-model')){
@@ -41,7 +50,7 @@
   }
  };
 
- const assign=async(id,model)=>{if(!employees.some(e=>e.id===id))throw Error('Selecione um funcionário ativo.');if(!id||!model)throw Error('Selecione funcionário e jornada.');if(!confirm('Aplicar a jornada selecionada ao funcionário a partir de hoje? Os horários atuais serão substituídos.'))return;await api('rc66_atribuir_modelo',{p_funcionario:id,p_modelo:model,p_vigencia:new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'})});await reload();fill();showEmployee();message('Jornada atribuída. Atualize o painel para conferir os horários.');};
+ const assign=async(id,model)=>{if(!employees.some(e=>e.id===id))throw Error('Selecione um funcionário ativo.');if(!id||!model)throw Error('Selecione funcionário e jornada.');const date=dateField()?.value;if(!date||date<minimum())throw Error('Informe vigência a partir de '+minimum());if(!confirm('Confirmar jornada com vigência em '+date+'? O histórico será preservado.'))return;await api('rc66_atribuir_modelo',{p_funcionario:id,p_modelo:model,p_vigencia:date});await reload();showEmployee();message('Jornada atribuída com vigência em '+date+'.');};
  const safe=fn=>async()=>{try{await fn()}catch(e){console.error(e);message(e.message||String(e),true)}};
  async function start(){
   if($('rc66-panel')){
@@ -51,6 +60,7 @@
    body.addEventListener('input',()=>window.updateTotals?.());window.updateTotals?.();
   }
   if(!$('rc66-panel')&&!$('rc66-employee-assignment'))return;
+  setupDate();
   try{await reload();fill();showEmployee()}catch(e){console.error(e);message('Instale o SQL RC6.6 antes de utilizar jornadas cadastradas: '+e.message,true);return;}
   $('employee-selector')?.addEventListener('change',()=>{showEmployee();setTimeout(showEmployee,0)});
   // Atualiza a visualização quando o cadastro altera o seletor programaticamente.
