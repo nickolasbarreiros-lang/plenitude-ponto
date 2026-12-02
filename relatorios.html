@@ -1,4 +1,14 @@
-<!doctype html><html lang="pt-BR"><head><meta name="plenitude-build" content="RC6.6.3"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#2c2324"><title>Relatórios | Plenitude Ponto</title><link rel="stylesheet" href="assets/css/estilos.css?v=1.0.0-rc6.6"></head><body>
+<!doctype html><html lang="pt-BR"><head><meta name="plenitude-build" content="RC6.6.3"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#2c2324"><title>Relatórios | Plenitude Ponto</title><link rel="stylesheet" href="assets/css/estilos.css?v=1.0.0-rc6.6"><style>
+/* RC6.6.3 — resumo compacto exclusivo da impressão individual */
+@media print {
+ .content .report-balance-cards{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:1.5mm!important;margin:0 0 3mm!important;break-inside:avoid}
+ .content .report-balance-cards>.metric-card{display:flex!important;flex-direction:column;justify-content:center;gap:.6mm;min-height:0!important;height:auto!important;padding:1.5mm 2mm!important;border:1px solid #ccc!important;border-radius:2mm!important;box-shadow:none!important;background:#fff!important;overflow:visible!important}
+ .content .report-balance-cards>.metric-card::before,.content .report-balance-cards>.metric-card::after,.content .report-balance-cards>.metric-card>i,.content .report-balance-cards>.metric-card>small{display:none!important}
+ .content .report-balance-cards>.metric-card>span{font-size:8pt!important;line-height:1.15!important;white-space:normal!important}
+ .content .report-balance-cards>.metric-card>strong{font-size:14pt!important;line-height:1.1!important;margin:0!important}
+ .content .report-balance-cards>.metric-card:nth-child(4),.content .report-balance-cards>.bank-total-card{background:#fff1bc!important;border-color:#d9b64d!important}
+}
+</style></head><body>
 <div class="app-shell"><aside class="sidebar">
   <div class="sidebar-brand"><img class="logo" src="assets/img/logo-plenitude.png" alt="Plenitude"></div>
   <p class="sidebar-label">CONTROLE DE PONTO</p>
