@@ -778,7 +778,7 @@ async function initFuncionarios(){
       const existingIndex=DB_STATE.employees.findIndex(item=>item.id===saved.id);
       if(existingIndex>=0)DB_STATE.employees[existingIndex]=saved;
       else DB_STATE.employees.push(saved);
-      DB_STATE.employees.sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+      DB_STATE.employees.sort((a,b)=>Number(b.ativo===true)-Number(a.ativo===true)||a.nome.localeCompare(b.nome,'pt-BR'));
       if(employeeFilter)employeeFilter.value=saved.ativo===false?'inativos':'ativos';
       refreshEmployeeOptions(saved.id);
       creatingEmployee=false;
@@ -1219,7 +1219,7 @@ async function initPonto(){
     if(profile.papel==='administrador'){
       selector.hidden=false;
       selector.innerHTML=employees.length
-        ?employees.map(f=>`<option value="${f.id}">${f.nome}</option>`).join('')
+        ?employees.map(f=>`<option value="${escapeHtml(f.id)}">${escapeHtml(f.nome)}${f.ativo===false?' (inativo)':''}</option>`).join('')
         :'<option value="">Nenhum funcionário cadastrado</option>';
 
       const requestedEmployeeId=
@@ -1403,7 +1403,7 @@ async function initRelatorios(){
 
     const select=document.getElementById('rel-funcionario');
     select.innerHTML=employees.length
-     ?employees.map(f=>`<option value="${f.id}">${f.nome} — ${f.matricula||'sem matrícula'}</option>`).join('')
+     ?employees.map(f=>`<option value="${escapeHtml(f.id)}">${escapeHtml(f.nome)} — ${escapeHtml(f.matricula||'sem matrícula')}${f.ativo===false?' (inativo)':''}</option>`).join('')
      :'<option value="">Nenhum funcionário cadastrado</option>';
 
     const requestedEmployee=params.get('funcionario');
@@ -1617,7 +1617,7 @@ async function initCalendario(){
     employeeSelect.innerHTML=employees.length
       ?employees.map(employee=>`
         <option value="${employee.id}">
-          ${employee.nome} — ${employee.matricula||'sem matrícula'}
+          ${escapeHtml(employee.nome)} — ${escapeHtml(employee.matricula||'sem matrícula')}${employee.ativo===false?' (inativo)':''}
         </option>`).join('')
       :'<option value="">Nenhum funcionário cadastrado</option>';
 
