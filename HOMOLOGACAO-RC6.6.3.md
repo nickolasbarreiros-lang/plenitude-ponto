@@ -33,6 +33,9 @@ Homologação usa dados fictícios; não comprova todos os cenários de produç�
 - RC6.6.3 é a base de desenvolvimento em produção. As pendências anteriores ficam superadas somente quando expressamente verificadas acima.
 
 ## Acompanhamento residual
-- Backup pós-migração e conferência de leitura ainda pendentes.
+- Backup pós-migração concluído em 02/12/2026: Plenitude_RC6.6.3_PosMigracao.backup. Operador confirmou código 0 tanto no pg_dump quanto no pg_restore -f NUL. Restauração real não executada.
 - Conferir vigência efetiva em 16/12/2026; previsão já observada no relatório de dezembro.
 - Restauração integral com dados reais, ciclo completo matrícula/PIN e paginação coletiva com vários funcionários não comprovados neste registro.
+
+## Status final
+Implantação RC6.6.3 encerrada em 02/12/2026, com acompanhamento residual documentado.
