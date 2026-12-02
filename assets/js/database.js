@@ -38,7 +38,7 @@
   async function employees(){
     const {data,error}=await client.from('funcionarios').select('*').order('nome');
     if(error) throw error;
-    return Promise.all((data||[]).map(attachPhoto));
+    return Promise.all((data||[]).sort((a,b)=>Number(b.ativo===true)-Number(a.ativo===true)||String(a.nome||'').localeCompare(String(b.nome||''),'pt-BR')).map(attachPhoto));
   }
 
   async function saveEmployee(values,id=null){
