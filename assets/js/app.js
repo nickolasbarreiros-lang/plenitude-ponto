@@ -1,4 +1,4 @@
-console.info('[Plenitude Ponto RC6.5.6-HF1] app.js carregado; feriados preservados no espelho mensal.');
+console.info('[Plenitude Ponto RC6.6.3] app.js carregado.');
 const defaultSchedule=[
   {dia:'Segunda',entrada:'09:00',almoco:'13:00',retorno:'13:30',saida:'19:00'},
   {dia:'Terça',entrada:'09:00',almoco:'13:00',retorno:'13:30',saida:'19:00'},
