@@ -21,3 +21,18 @@
 
 ## Escopo
 Homologação usa dados fictícios; não comprova todos os cenários de produção. Alterações de interface posteriores aos testes ainda não foram verificadas no navegador.
+
+## Encerramento da implantação — 02/12/2026
+- Instalador consolidado executado em ambiente de teste e produção, com COMMIT e código de saída 0 informados pelo operador.
+- Quatro períodos de baseline fictícia preservados; comparação dos arquivos de baseline de produção antes/depois sem diferenças exibidas.
+- Backup pré-migração: Plenitude_RC6.6.2_PreMigracao.backup, 1.118.044 bytes; leitura por pg_restore -f NUL com saída 0. Isso não equivale a restauração integral.
+- Testes consolidados: semana antiga 2640 min, transição fictícia 2472 min, nova semana 2520 min; cancelamento, substituição futura, proteção de competência e permissões verificados.
+- Interface de produção identificada como RC6.6.3; atribuição 5X2 programada para 16/12/2026, referência legada mantida.
+- Espelho individual compacto A4 aprovado visualmente; espelho coletivo com um funcionário aprovado visualmente. Paginação com vários funcionários não comprovada.
+- Ordenação de funcionários ativos antes dos inativos confirmada pelo operador.
+- RC6.6.3 é a base de desenvolvimento em produção. As pendências anteriores ficam superadas somente quando expressamente verificadas acima.
+
+## Acompanhamento residual
+- Backup pós-migração e conferência de leitura ainda pendentes.
+- Conferir vigência efetiva em 16/12/2026; previsão já observada no relatório de dezembro.
+- Restauração integral com dados reais, ciclo completo matrícula/PIN e paginação coletiva com vários funcionários não comprovados neste registro.
