@@ -1336,6 +1336,13 @@ function renderRealPunches(marks){
   list.innerHTML=marks.length?marks.map(m=>`<div class="punch-item"><span>${labelForMarkType(m.tipo)}</span><strong>${formatDbTime(m.registrado_em)}</strong></div>`).join(''):'<div class="mini-empty">Nenhuma marcação feita hoje.</div>';
   document.getElementById('proxima').textContent=marks.length<4?`Próxima marcação: ${punchLabels[marks.length]}`:'Jornada de hoje concluída';
   if(button)button.disabled=!DB_STATE.employee||marks.length>=4;
+  const percent=Math.min(100,marks.length*25);
+  const progressLabel=document.getElementById('journey-progress-label');
+  const progressStage=document.getElementById('journey-progress-stage');
+  const progressFill=document.getElementById('journey-progress-fill');
+  if(progressLabel)progressLabel.textContent=percent+'% da jornada';
+  if(progressStage)progressStage.textContent=marks.length===0?'Aguardando entrada':marks.length<4?'Próxima etapa: '+punchLabels[marks.length]:'Jornada concluída';
+  if(progressFill)progressFill.style.width=percent+'%';
   const progress=document.getElementById('punch-progress');if(progress)progress.innerHTML=punchLabels.map((_,i)=>`<span class="progress-step ${i<marks.length?'done':''}"></span>`).join('');
   const steps=document.getElementById('punch-steps');if(steps)steps.innerHTML=punchLabels.map((name,i)=>`<div class="punch-step ${i<marks.length?'done':''} ${i===marks.length?'current':''}"><span class="step-icon">${i<marks.length?'✓':i+1}</span><strong>${name}</strong><small>${marks[i]?formatDbTime(marks[i].registrado_em):'Aguardando'}</small></div>`).join('');
 }
