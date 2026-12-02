@@ -223,8 +223,12 @@
     };
   }
 
-  async function schedules(employeeId){
-    const {data,error}=await client.from('jornadas').select('*').eq('funcionario_id',employeeId).order('dia_semana');
+  async function schedules(employeeId,date=null){
+    if(!employeeId) throw new Error('Selecione um funcionário.');
+    const p=await profile();
+    const {data,error}=p.papel==='funcionario'
+      ?await client.rpc('rc663_jornada_propria',{p_data:date})
+      :await client.rpc('rc663_jornada_admin',{p_funcionario:employeeId,p_data:date});
     if(error) throw error;
     return data||[];
   }

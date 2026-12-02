@@ -243,7 +243,7 @@ async function refreshSelectedEmployeeDashboard(){
   }
 
   const max=Math.max(...selectedSchedule.map(totalDay),1);
-  document.getElementById('resumo-jornada').innerHTML=selectedSchedule.map(item=>{
+  document.getElementById('resumo-jornada').innerHTML=[selectedSchedule[6],...selectedSchedule.slice(0,6)].map(item=>{
     const working=totalDay(item)>0;
     return `<div class="schedule-row-v4${working?'':' schedule-day-off'}">
       <span class="schedule-day">${item.dia.slice(0,3)}</span>
@@ -470,13 +470,15 @@ async function renderMonthOverview(employee){
   const end=new Date(),start=new Date(end);
   start.setDate(end.getDate()-29);
 
-  const [marks,scheduleRows]=await Promise.all([
+  const weekKey=date=>{const d=new Date(date);d.setDate(d.getDate()-d.getDay());return localDateKey(d);};
+  const weeks=new Set();
+  for(let i=0;i<30;i++){const d=new Date(start);d.setDate(start.getDate()+i);weeks.add(weekKey(d));}
+  const [marks,weeklySchedules]=await Promise.all([
     window.PlenitudeDB.marksForRange(localDateKey(start),localDateKey(end)),
-    window.PlenitudeDB.schedules(employeeId)
+    Promise.all([...weeks].map(async key=>[key,dbScheduleToUi(await window.PlenitudeDB.schedules(employeeId,key))]))
   ]);
-
+  const schedulesByWeek=new Map(weeklySchedules);
   const employeeMarks=marks.filter(mark=>mark.funcionario_id===employeeId);
-  const schedule=dbScheduleToUi(scheduleRows);
   const days=[];
   let max=1;
 
@@ -484,7 +486,7 @@ async function renderMonthOverview(employee){
     const date=new Date(start);
     date.setDate(start.getDate()+i);
     const key=localDateKey(date);
-    const planned=scheduleForDateFrom(schedule,date);
+    const planned=scheduleForDateFrom(schedulesByWeek.get(weekKey(date)),date);
 
     const dayMarks=employeeMarks
       .filter(mark=>mark.data_local===key)
@@ -555,7 +557,7 @@ async function renderWeekChartDB(employeeId=DB_STATE.employee?.id,schedule=DB_ST
     return;
   }
 
-  const now=new Date(),monday=new Date(now),delta=(now.getDay()+6)%7;
+  const now=new Date(),monday=new Date(now),delta=now.getDay();
   monday.setDate(now.getDate()-delta);
   const sunday=new Date(monday);
   sunday.setDate(monday.getDate()+6);
@@ -563,7 +565,7 @@ async function renderWeekChartDB(employeeId=DB_STATE.employee?.id,schedule=DB_ST
   const marks=(await window.PlenitudeDB.marksForRange(localDateKey(monday),localDateKey(sunday)))
     .filter(mark=>mark.funcionario_id===employeeId);
 
-  const names=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+  const names=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
   const days=[];
   let max=1;
 
@@ -783,7 +785,7 @@ async function initFuncionarios(){
       newButton.hidden=false;cancelButton.hidden=true;employeeSelector.disabled=false;
       window.__employeePhotoFileSelected=false;window.__employeePhotoData=null;
       if(photoInput)photoInput.value='';fillEmployeeForm(saved);await renderEmployee(saved);
-      toast('Funcionário salvo no Supabase. Configure a jornada e o PIN para liberar o ponto.');
+      toast('Funcionário salvo. Para novos funcionários, vincule um modelo de jornada com a data de vigência e configure o PIN.');
     }catch(error){toast(errorText(error),'warn');console.error(error)}finally{button.disabled=false;button.textContent='Salvar dados cadastrais'}};
     document.getElementById('remover-foto').onclick=async()=>{if(!DB_STATE.employee)return toast('Cadastre primeiro o funcionário.','warn');if(!confirm('Remover a foto deste funcionário?'))return;try{const saved=await window.PlenitudeDB.removeEmployeePhoto(DB_STATE.employee);DB_STATE.employee=saved;window.__employeePhotoData=null;window.__employeePhotoFileSelected=false;await renderEmployee(saved);document.getElementById('foto-status').textContent='Foto removida.';toast('Foto removida.')}catch(error){toast(errorText(error),'warn')}};
         document.getElementById('baixar-qr').onclick=downloadEmployeeQr;
@@ -912,6 +914,7 @@ function printEmployeeQr(){if(!DB_STATE.employee||!qrCanvasOrImage())return toas
 async function resizeEmployeePhoto(file){if(!file.type.startsWith('image/'))throw new Error('Selecione um arquivo de imagem.');if(file.size>8*1024*1024)throw new Error('A imagem deve ter no máximo 8 MB.');const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('Não foi possível ler a imagem.'));r.readAsDataURL(file)});const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(new Error('Imagem inválida.'));i.src=data});const size=480,canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;const ctx=canvas.getContext('2d'),scale=Math.max(size/img.width,size/img.height),w=img.width*scale,h=img.height*scale;ctx.drawImage(img,(size-w)/2,(size-h)/2,w,h);return canvas.toDataURL('image/jpeg',.82)}
 
 async function initJornada(){
+  if(document.getElementById('rc66-panel'))return; // A tela de modelos controla a jornada por vigência.
   const context=await initCommon(['administrador']);if(!context)return;const session=context.session;
   const tbody=document.getElementById('jornada-body');
   try{
@@ -1333,6 +1336,13 @@ function renderRealPunches(marks){
   list.innerHTML=marks.length?marks.map(m=>`<div class="punch-item"><span>${labelForMarkType(m.tipo)}</span><strong>${formatDbTime(m.registrado_em)}</strong></div>`).join(''):'<div class="mini-empty">Nenhuma marcação feita hoje.</div>';
   document.getElementById('proxima').textContent=marks.length<4?`Próxima marcação: ${punchLabels[marks.length]}`:'Jornada de hoje concluída';
   if(button)button.disabled=!DB_STATE.employee||marks.length>=4;
+  const percent=Math.min(100,marks.length*25);
+  const progressLabel=document.getElementById('journey-progress-label');
+  const progressStage=document.getElementById('journey-progress-stage');
+  const progressFill=document.getElementById('journey-progress-fill');
+  if(progressLabel)progressLabel.textContent=percent+'% da jornada';
+  if(progressStage)progressStage.textContent=marks.length===0?'Aguardando entrada':marks.length<4?'Próxima etapa: '+punchLabels[marks.length]:'Jornada concluída';
+  if(progressFill)progressFill.style.width=percent+'%';
   const progress=document.getElementById('punch-progress');if(progress)progress.innerHTML=punchLabels.map((_,i)=>`<span class="progress-step ${i<marks.length?'done':''}"></span>`).join('');
   const steps=document.getElementById('punch-steps');if(steps)steps.innerHTML=punchLabels.map((name,i)=>`<div class="punch-step ${i<marks.length?'done':''} ${i===marks.length?'current':''}"><span class="step-icon">${i<marks.length?'✓':i+1}</span><strong>${name}</strong><small>${marks[i]?formatDbTime(marks[i].registrado_em):'Aguardando'}</small></div>`).join('');
 }
@@ -1342,23 +1352,29 @@ async function renderEmployeeSummary(todayMarks){
   const panel=document.getElementById('employee-self-service');if(!panel||!DB_STATE.employee)return;
   try{
     const now=new Date(),firstMonth=new Date(now.getFullYear(),now.getMonth(),1);
-    const monday=new Date(now);monday.setDate(now.getDate()-((now.getDay()+6)%7));
-    const [scheduleRows,weekMarks,monthMarks]=await Promise.all([
-      window.PlenitudeDB.schedules(DB_STATE.employee.id),
+    const monday=new Date(now);monday.setDate(now.getDate()-now.getDay());
+    const employeeId=DB_STATE.employee.id;
+    const weekKey=date=>{const d=new Date(date);d.setDate(d.getDate()-d.getDay());return localDateKey(d);};
+    const start=firstMonth<monday?firstMonth:monday;
+    const weeks=new Set();
+    for(const d=new Date(start);d<=now;d.setDate(d.getDate()+1))weeks.add(weekKey(d));
+    const [weeklySchedules,weekMarks,monthMarks]=await Promise.all([
+      Promise.all([...weeks].map(async key=>[key,dbScheduleToUi(await window.PlenitudeDB.schedules(employeeId,key))])),
       window.PlenitudeDB.marksForRange(localDateKey(monday),localDateKey(now)),
       window.PlenitudeDB.marksForRange(localDateKey(firstMonth),localDateKey(now))
     ]);
-    const schedule=dbScheduleToUi(scheduleRows);
+    const schedulesByWeek=new Map(weeklySchedules);
+    const plannedFor=date=>scheduleForDateFrom(schedulesByWeek.get(weekKey(date)),date);
     const balanceFor=(marks)=>{
       const grouped={};marks.filter(m=>m.funcionario_id===DB_STATE.employee.id).forEach(m=>(grouped[m.data_local]??=[]).push(m));
       let total=0;
       Object.entries(grouped).forEach(([key,list])=>{
         const times=list.sort((a,b)=>new Date(a.registrado_em)-new Date(b.registrado_em)).map(m=>formatDbTime(m.registrado_em));
-        const c=calcPunchDay(times,scheduleForDateFrom(schedule,dateFromKey(key)));if(c)total+=c.diff;
+        const c=calcPunchDay(times,plannedFor(dateFromKey(key)));if(c)total+=c.diff;
       });return total;
     };
     const todayTimes=todayMarks.map(m=>formatDbTime(m.registrado_em));
-    const todayCalc=calcPunchDay(todayTimes,scheduleForDateFrom(schedule,now));
+    const todayCalc=calcPunchDay(todayTimes,plannedFor(now));
     document.getElementById('self-today-balance').textContent=todayCalc?signedMinutes(todayCalc.diff):'Em andamento';
     document.getElementById('self-week-balance').textContent=signedMinutes(balanceFor(weekMarks));
     document.getElementById('self-month-balance').textContent=signedMinutes(balanceFor(monthMarks));
