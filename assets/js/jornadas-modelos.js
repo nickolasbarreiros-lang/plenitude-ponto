@@ -27,7 +27,7 @@
  const dateField=()=> $('rc663-vigencia');
  const setupDate=()=>{const anchor=$('rc66-employee-assign')||$('rc66-atribuir');if(!anchor||dateField())return;const label=document.createElement('label');label.textContent='Início da vigência ';const input=document.createElement('input');input.type='date';input.id='rc663-vigencia';input.min=minimum();input.value=minimum();label.append(input);anchor.before(label);const historyBox=document.createElement('div');historyBox.id='rc663-historico';anchor.parentElement.after(historyBox);const note=document.createElement('div');note.id='rc663-edit-note';note.hidden=true;note.style.margin='12px 0';note.append(document.createTextNode(''));const stop=document.createElement('button');stop.type='button';stop.className='btn secondary';stop.textContent='Cancelar edição';stop.onclick=()=>{endEdit();showEmployee();};note.append(stop);historyBox.before(note);};
  const fill=()=>{
-  if($('rc66-modelo'))$('rc66-modelo').innerHTML='<option value="">Nova jornada</option>'+models.map(m=>`<option value="${esc(m.id)}">${esc(m.nome)}</option>`).join('');
+  if($('rc66-modelo'))$('rc66-modelo').innerHTML='<option value="">Selecione uma jornada cadastrada</option>'+models.map(m=>`<option value="${esc(m.id)}">${esc(m.nome)}</option>`).join('');
   if($('rc66-atribuir-modelo'))$('rc66-atribuir-modelo').innerHTML=options();
   if($('rc66-employee-model'))$('rc66-employee-model').innerHTML=options();
   if($('rc66-funcionario'))$('rc66-funcionario').innerHTML=employees.map(e=>`<option value="${esc(e.id)}">${esc(e.nome)} — ${esc(e.matricula)}</option>`).join('');
