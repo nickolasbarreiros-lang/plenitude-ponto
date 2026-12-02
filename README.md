@@ -1,3 +1,11 @@
+# Plenitude Ponto — RC6.6.3
+
+**Base oficial de desenvolvimento: RC6.6.3, publicada em 02/12/2026.**
+
+Jornadas por vigência, escala 5×2 de 42 horas, histórico preservado e semana iniciada no domingo. Banco oficial migrado; não reaplicar o instalador. Consulte [registro de encerramento](ENCERRAMENTO-RC6.6.3.md) e [registro de homologação](HOMOLOGACAO-RC6.6.3.md). As versões abaixo são histórico, não instruções de instalação da versão atual.
+
+---
+
 # Plenitude Ponto — V30
 
 Refinamento de UX do cadastro de funcionário: alteração de PIN separada dos dados cadastrais, campos bloqueados até ação explícita, confirmação própria e status visual.
