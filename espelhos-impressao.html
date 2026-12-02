@@ -6,6 +6,32 @@
  <meta name="theme-color" content="#2c2324">
  <title>Espelhos mensais | Plenitude Ponto</title>
  <link rel="stylesheet" href="assets/css/estilos.css?v=1.0.0-rc6.6">
+<style>
+/* Layout mensal A4 — apresentação isolada */
+.mirror-print-page .mirror-print-summary div:nth-child(4){background:#ffe69a!important;border-color:#d9b64d}
+.mirror-print-page .mirror-print-table tbody td:nth-child(8){background:#fff3c4!important;font-weight:800}
+.mirror-print-page .mirror-print-table th{background:#343434!important;color:#fff!important;text-transform:none;letter-spacing:0}
+.mirror-print-page .mirror-print-table tbody tr:nth-child(even){background:#f5f5f5}
+@media print{
+ .mirror-print-page{display:flex;flex-direction:column;height:284mm;max-height:none;overflow:visible;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .mirror-print-page .mirror-print-summary{flex:none}
+ .mirror-print-page .mirror-print-summary span{font-size:8pt;line-height:1.15}
+ .mirror-print-page .mirror-print-summary strong{font-size:15pt;line-height:1.2}
+ .mirror-print-page .time-sheet-identification strong{font-size:9pt;white-space:normal;overflow:visible}
+ .mirror-print-page .mirror-schedule-basis{font-size:7.5pt}
+ .mirror-print-page .mirror-print-table{flex:1 1 auto;height:0;font-size:10.5pt;line-height:1.1;min-width:0}
+ .mirror-print-page .mirror-print-table th,.mirror-print-page .mirror-print-table td{height:auto;padding:.55mm .35mm;overflow:visible;text-overflow:clip}
+ .mirror-print-page .mirror-print-table th{font-size:8pt;white-space:normal}
+ .mirror-print-page .mirror-print-table td:first-child{font-size:8.5pt}
+ .mirror-print-page .mirror-print-table td:last-child{font-size:8pt;white-space:normal;overflow-wrap:anywhere}
+ .mirror-print-page .mirror-print-table th:nth-child(1),.mirror-print-page .mirror-print-table td:nth-child(1){width:11%}
+ .mirror-print-page .mirror-print-table th:nth-child(n+2):nth-child(-n+8),.mirror-print-page .mirror-print-table td:nth-child(n+2):nth-child(-n+8){width:10%}
+ .mirror-print-page .mirror-paper-signatures{flex:none;margin-top:4mm}
+ .mirror-print-page .mirror-paper-signatures>p{font-size:8pt;margin-bottom:10mm}
+ .mirror-print-page .mirror-paper-signatures strong{font-size:8pt}
+ .mirror-print-page .mirror-paper-signatures small{font-size:7pt}
+}
+</style>
 </head>
 <body class="mirror-print-body">
  <div class="mirror-print-toolbar no-print">
@@ -31,5 +57,24 @@
  <script src="assets/js/app.js?v=1.0.0-rc6.6-hf1"></script>
  <script src="assets/js/espelhos-impressao.js?v=1.0.0-rc6.6-hf1"></script>
 <script src="assets/js/version-guard.js?v=1.0.0-rc6.6"></script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const root=document.getElementById('mirror-print-root');
+ const decorate=()=>{
+  root.querySelectorAll('.mirror-print-table tbody tr').forEach(row=>{
+   const cells=row.cells;if(cells.length!==9)return;
+   const value=cells[7].textContent.trim();
+   cells[7].style.color=/^[-−]/.test(value)?'#a51e22':/^\+/.test(value)&&value!=='+00:00'?'#176638':'#222';
+   const status=cells[8].textContent.trim();
+   if(status==='Falta')row.style.background='#fde8e8';
+   else if(status.startsWith('Feriado'))row.style.background='#eaeaea';
+  });
+  root.querySelectorAll('.mirror-print-summary div:nth-child(4) strong,.mirror-print-summary div:nth-child(5) strong,.mirror-print-summary div:nth-child(6) strong').forEach(el=>{
+   const v=el.textContent.trim();el.style.color=/^[-−]/.test(v)&&!/^[-−]00:00$/.test(v)?'#a51e22':/^\+/.test(v)&&v!=='+00:00'?'#176638':'#222';
+  });
+ };
+ new MutationObserver(decorate).observe(root,{childList:true});decorate();
+});
+</script>
 </body>
 </html>
