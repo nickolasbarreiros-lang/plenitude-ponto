@@ -8,6 +8,22 @@
  .content .report-balance-cards>.metric-card>strong{font-size:14pt!important;line-height:1.1!important;margin:0!important}
  .content .report-balance-cards>.metric-card:nth-child(4),.content .report-balance-cards>.bank-total-card{background:#fff1bc!important;border-color:#d9b64d!important}
 }
+</style><style>
+/* Cabeçalho compacto — somente impressão individual */
+@media print {
+ #espelho-documento{padding:2.5mm 3mm!important;margin:0 0 3mm!important;break-inside:avoid}
+ #espelho-documento .time-sheet-header{grid-template-columns:25mm minmax(0,1fr) 38mm!important;gap:2.5mm!important;padding:0 0 2mm!important;align-items:center!important;border-bottom:1px solid #333}
+ #espelho-documento .time-sheet-header img{width:24mm!important;max-height:18mm!important;object-fit:contain}
+ #espelho-documento .time-sheet-header p{font-size:8pt!important;margin:0 0 .6mm!important}
+ #espelho-documento .time-sheet-header h2{font-size:12pt!important;line-height:1.15!important;margin:0 0 .5mm!important}
+ #espelho-documento .time-sheet-header span{font-size:8pt!important;line-height:1.15!important}
+ #espelho-documento .time-sheet-period{gap:.3mm!important;text-align:right!important}
+ #espelho-documento .time-sheet-period small,#espelho-documento .time-sheet-identification small{font-size:7pt!important;line-height:1.1!important}
+ #espelho-documento .time-sheet-period strong{font-size:8pt!important;line-height:1.15!important;margin:0!important}
+ #espelho-documento .time-sheet-identification{grid-template-columns:minmax(0,2.5fr) minmax(0,.8fr) minmax(0,1.2fr) minmax(0,1fr)!important;gap:2mm!important;padding-top:2mm!important}
+ #espelho-documento .time-sheet-identification>div{min-width:0;gap:.5mm!important}
+ #espelho-documento .time-sheet-identification strong{font-size:9pt!important;line-height:1.15!important;white-space:normal!important;overflow-wrap:anywhere}
+}
 </style></head><body>
 <div class="app-shell"><aside class="sidebar">
   <div class="sidebar-brand"><img class="logo" src="assets/img/logo-plenitude.png" alt="Plenitude"></div>
