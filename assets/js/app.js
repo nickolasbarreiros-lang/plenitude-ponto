@@ -243,7 +243,7 @@ async function refreshSelectedEmployeeDashboard(){
   }
 
   const max=Math.max(...selectedSchedule.map(totalDay),1);
-  document.getElementById('resumo-jornada').innerHTML=selectedSchedule.map(item=>{
+  document.getElementById('resumo-jornada').innerHTML=[selectedSchedule[6],...selectedSchedule.slice(0,6)].map(item=>{
     const working=totalDay(item)>0;
     return `<div class="schedule-row-v4${working?'':' schedule-day-off'}">
       <span class="schedule-day">${item.dia.slice(0,3)}</span>
