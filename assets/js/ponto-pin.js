@@ -5,7 +5,7 @@ let pointRegistrationInFlight=false;
  function stored(){try{return JSON.parse(sessionStorage.getItem('plenitude-employee-session')||localStorage.getItem('plenitude-offline-employee-session')||'null')}catch{return null}}
  const sess=stored();
  if(!sess){ window.PlenitudeAuth.getSession().then(s=>s?initPonto():location.replace('index.html')); return; }
- const CLICK_COOLDOWN_MS=5000;const LUNCH_MINIMUM_MS=30*60*1000;
+ const CLICK_COOLDOWN_MS=5000;const LUNCH_MINIMUM_MS=60*60*1000;
  const token=sess.token;let employee=null;let onlineMarks=[];let currentJourneyMarks=[];let offlineDayStateReady=false;let contingencyMode=false;let syncInProgress=false;let pointReady=false;let serverReachable=null;let punchInFlight=false;let punchCooldownUntil=0;let punchCooldownTimer=null;let lunchMinimumTimer=null;
  const dateKey=d=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`};
  const label=t=>({entrada:'Entrada',inicio_intervalo:'Início do almoço',fim_intervalo:'Retorno do almoço',saida:'Saída'})[t]||'Marcação';
@@ -742,9 +742,9 @@ let pointRegistrationInFlight=false;
   if(tipo==='fim_intervalo'){
    const lunch=combined.find(m=>m.tipo==='inicio_intervalo');
    const elapsed=Date.now()-new Date(lunch.registrado_em).getTime();
-   if(elapsed<30*60*1000){
-    const remaining=Math.ceil((30*60*1000-elapsed)/60000);
-    throw new Error(`O retorno do almoço só pode ser registrado após 30 minutos. Aguarde mais ${remaining} minuto(s).`);
+   if(elapsed<LUNCH_MINIMUM_MS){
+    const remaining=Math.ceil((LUNCH_MINIMUM_MS-elapsed)/60000);
+    throw new Error(`O retorno do almoço só pode ser registrado após 60 minutos. Aguarde mais ${remaining} minuto(s).`);
    }
   }
 
