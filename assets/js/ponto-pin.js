@@ -922,7 +922,7 @@ let pointRegistrationInFlight=false;
 
    button.disabled=true;
    button.classList.add('lunch-wait');
-   button.innerHTML=`<span>⏳</span> Retorno em ${minutes}:${seconds}`;
+   button.innerHTML=`<span>⏳</span> Retorno liberado em ${minutes}:${seconds}`;
    button.setAttribute(
     'aria-label',
     `Retorno do almoço disponível em ${remainingMinutes} minuto(s)`
@@ -1117,6 +1117,48 @@ let pointRegistrationInFlight=false;
   });
  }
 
+ let lunchSchedule={day:'',rows:null};
+
+ /*
+  * Marcador de retorno do almoço. Informativo: uma falha aqui nunca
+  * interfere no registro do ponto. A jornada do dia fica guardada para
+  * continuar disponível sem internet.
+  */
+ async function refreshLunchMarker(day,marks){
+  const marker=window.PlenitudeLunchMarker;
+  if(!marker||!employee)return;
+
+  const cacheKey=`lunch-schedule:${employee.id}:${day}`;
+
+  try{
+   if(lunchSchedule.day!==day){
+    let rows=null;
+
+    if(serverReachable===true){
+     try{
+      rows=await rpc('jornada_funcionario_token',{p_token:token});
+      await window.PlenitudeOffline?.setMeta(cacheKey,rows);
+     }catch(error){
+      console.warn('Jornada do dia indisponível no servidor.',error);
+     }
+    }
+
+    if(!rows)rows=await window.PlenitudeOffline?.getMeta(cacheKey);
+    if(!rows){
+     marker.clear();
+     return;
+    }
+
+    lunchSchedule={day,rows};
+   }
+
+   marker.show({rows:lunchSchedule.rows,day,marks:currentJourneyMarks||marks});
+  }catch(error){
+   marker.clear();
+   console.warn('Marcador de almoço indisponível.',error);
+  }
+ }
+
  async function load(){
   const now=window.PlenitudeClock?.now?.()||new Date();
   const today=dateKey(now);
@@ -1246,6 +1288,7 @@ let pointRegistrationInFlight=false;
   document.getElementById('self-today-balance').textContent=todayDay?.saldo_minutos==null?(marks.length?'Em andamento':'Aguardando'):signed(todayDay.saldo_minutos);
   document.getElementById('self-week-balance').textContent=signed(weekBank?.resumo?.saldo_minutos||0);
   document.getElementById('self-month-balance').textContent=signed(monthBank?.resumo?.saldo_minutos||0);
+  refreshLunchMarker(today,marks);
   const lunchLocked=applyLunchMinimumRule(marks,punchButton,actionLabels);
 
   if(!lunchLocked){

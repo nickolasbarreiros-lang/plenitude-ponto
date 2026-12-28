@@ -3896,3 +3896,22 @@ button[aria-busy="true"]{
 /* RC6.5.6 — criação de funcionário */
 #novo-funcionario[hidden],#cancelar-novo-funcionario[hidden]{display:none!important}
 .employee-top-actions{flex-wrap:wrap;gap:10px}
+
+/* Marcador de retorno do almoço */
+.lunch-marker[hidden]{display:none!important}
+.lunch-marker{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 14px;padding:13px 17px;border:1px solid var(--line);border-left:5px solid #b9aaa5;border-radius:15px;background:#fffaf7;text-align:left}
+.lunch-marker-text{display:grid;gap:3px;min-width:0}
+.lunch-marker-text small{color:var(--muted);font-size:13px;font-weight:700}
+.lunch-marker-text span{color:#302526;font-size:15px;font-weight:800}
+.lunch-marker>strong{color:var(--orange-dark);font-size:32px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lunch-marker[data-phase="before"]>strong{font-size:23px}
+.lunch-marker[data-phase="before"] span{font-weight:600;font-size:13px}
+.lunch-marker[data-phase="during"]{border-left-color:var(--orange)}
+.lunch-marker[data-phase="soon"]{border-color:#e6b422;background:#fff7dc}
+.lunch-marker[data-phase="late"]{border-color:#c62840;background:#fff0f2}
+.lunch-marker[data-phase="late"]>strong,.lunch-marker[data-phase="late"] span{color:#b01f36}
+.lunch-marker[data-phase="done"]{border-left-color:#1f9d55}
+:root[data-theme="dark"] .lunch-marker{background:var(--surface);border-color:var(--line-v6)}
+:root[data-theme="dark"] .lunch-marker-text small{color:var(--muted-v6)}
+:root[data-theme="dark"] .lunch-marker-text span{color:var(--text)}
+@media(max-width:460px){.lunch-marker{padding:12px 13px}.lunch-marker>strong{font-size:26px}}

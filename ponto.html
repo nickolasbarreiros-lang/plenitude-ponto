@@ -6,7 +6,7 @@
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="#ff6500" name="theme-color"/>
 <title>Registrar ponto | Plenitude</title>
-<link href="assets/css/estilos.css?v=1.0.0-rc6.6" rel="stylesheet"/>
+<link href="assets/css/estilos.css?v=1.0.0-rc6.6.3-almoco1" rel="stylesheet"/>
 </head>
 <body>
 <div class="sync-restored-banner" id="sync-restored-banner" hidden>
@@ -33,7 +33,7 @@
   <span>Gravação local</span>
   <strong id="offline-pending-count">0 aguardando sincronização</strong>
 </div>
-<p class="next-mark" id="proxima"></p><div class="punch-steps" id="punch-steps"></div><div class="journey-progress-wrap"><div class="journey-progress-head"><strong id="journey-progress-label">0% da jornada</strong><span id="journey-progress-stage">Aguardando entrada</span></div><div class="journey-progress-track"><span id="journey-progress-fill"></span></div></div><div class="punch-progress" id="punch-progress"></div><div class="punch-list punch-list-premium" id="lista-pontos"></div><section class="journey-complete-card" id="journey-complete-card" hidden><div class="journey-complete-icon">✓</div><div><small>JORNADA ENCERRADA</small><h3>Até amanhã!</h3><p id="journey-complete-summary"></p></div></section></section><section class="employee-self-service" hidden="" id="employee-self-service">
+<p class="next-mark" id="proxima"></p><div class="lunch-marker" id="lunch-marker" hidden><div class="lunch-marker-text"><small id="lunch-marker-label"></small><span id="lunch-marker-detail"></span></div><strong id="lunch-marker-value"></strong></div><div class="punch-steps" id="punch-steps"></div><div class="journey-progress-wrap"><div class="journey-progress-head"><strong id="journey-progress-label">0% da jornada</strong><span id="journey-progress-stage">Aguardando entrada</span></div><div class="journey-progress-track"><span id="journey-progress-fill"></span></div></div><div class="punch-progress" id="punch-progress"></div><div class="punch-list punch-list-premium" id="lista-pontos"></div><section class="journey-complete-card" id="journey-complete-card" hidden><div class="journey-complete-icon">✓</div><div><small>JORNADA ENCERRADA</small><h3>Até amanhã!</h3><p id="journey-complete-summary"></p></div></section></section><section class="employee-self-service" hidden="" id="employee-self-service">
 <div class="homologation-note" hidden id="homologation-note">🧪 Ambiente de homologação: os saldos semanal e mensal começam no dia atual para facilitar os testes.</div><div class="self-balance-grid">
 <article><span>Saldo de hoje</span><strong id="self-today-balance">—</strong></article>
 <article><span>Saldo da semana</span><strong id="self-week-balance">00:00</strong></article>
@@ -104,14 +104,15 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/js/supabase-config.js?v=1.0.0-rc6.6"></script><script src="assets/js/auth.js?v=1.0.0-rc6.6"></script><script src="assets/js/official-clock.js?v=1.0.0-rc6.6"></script>
 <script src="assets/js/database.js?v=1.0.0-rc6.6.3"></script>
 <script src="assets/js/offline-contingencia.js?v=1.0.0-rc6.6"></script>
-<script src="assets/js/app.js?v=1.0.0-rc6.6.3"></script>
+<script src="assets/js/marcador-almoco.js?v=1.0.0-rc6.6.3-almoco1"></script>
+<script src="assets/js/app.js?v=1.0.0-rc6.6.3-almoco1"></script>
 <script>
 (async function iniciarPontoPorContexto(){
   'use strict';
 
   function carregarModuloFuncionario(){
     const script=document.createElement('script');
-    script.src='assets/js/ponto-pin.js?v=1.0.0-rc6.6';
+    script.src='assets/js/ponto-pin.js?v=1.0.0-rc6.6.3-almoco1';
     script.async=false;
     script.onerror=function(){
       const message=document.getElementById('point-loading-message');

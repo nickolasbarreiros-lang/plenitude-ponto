@@ -1324,11 +1324,31 @@ function renderOfficialClockStatus(){
 function renderClockEmployee(f){if(!f)return;document.getElementById('clock-employee').textContent=f.nome;const status=document.getElementById('clock-status');if(status){status.textContent=employeeStatusLabel(f.status||'ativo');status.className=`${f.status||'ativo'}`};const avatar=document.getElementById('clock-avatar'),photo=employeePhoto(f);if(avatar)avatar.innerHTML=photo?`<img src="${photo}" alt="Foto de ${f.nome}">`:`<span>${employeeInitials(f.nome)}</span>`}
 function labelForMarkType(type){return({entrada:'Entrada',inicio_intervalo:'Início do almoço',fim_intervalo:'Retorno do almoço',saida:'Saída'})[type]||'Marcação'}
 function formatDbTime(value){return value?new Date(value).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'—'}
+let lunchSchedule={key:'',rows:null};
+let lunchMarkerRequest=0;
+/* Informativo: uma falha aqui nunca interfere no registro do ponto. */
+async function refreshLunchMarker(employeeId,day,marks){
+  const marker=window.PlenitudeLunchMarker;if(!marker)return;
+  const request=++lunchMarkerRequest,key=`${employeeId}|${day}`;
+  try{
+    if(lunchSchedule.key!==key){
+      marker.clear();
+      const rows=await window.PlenitudeDB.schedules(employeeId,day);
+      if(request!==lunchMarkerRequest)return;
+      lunchSchedule={key,rows};
+    }
+    marker.show({rows:lunchSchedule.rows,day,marks});
+  }catch(error){
+    if(request===lunchMarkerRequest)marker.clear();
+    console.warn('Marcador de almoço indisponível.',error);
+  }
+}
 async function loadRealPunches(){
-  if(!DB_STATE.employee)return renderRealPunches([]);
+  if(!DB_STATE.employee){lunchMarkerRequest++;window.PlenitudeLunchMarker?.clear();return renderRealPunches([])}
   renderClockEmployee(DB_STATE.employee);
   const today=localDateKey(window.PlenitudeClock?.now?.()||new Date()),marks=(await window.PlenitudeDB.marksForRange(today,today)).filter(m=>m.funcionario_id===DB_STATE.employee.id);
   renderRealPunches(marks);
+  refreshLunchMarker(DB_STATE.employee.id,today,marks);
   if(DB_STATE.profile?.papel==='funcionario') await renderEmployeeSummary(marks);
 }
 function renderRealPunches(marks){

@@ -11,6 +11,7 @@ const CORE=[
  './assets/js/app.js',
  './assets/js/offline-contingencia.js',
  './assets/js/ponto-pin.js',
+ './assets/js/marcador-almoco.js',
  './assets/js/employee-login.js',
  './assets/js/access-status.js',
  './assets/js/version-guard.js',
